@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Registration Form — HTML, CSS & JS</title>
+
+  <!-- ========== MODERN STYLES (background + glass card) ========== -->
+  <style>
+    /* reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html,body { height: 100%; }
+
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #537fe6 0%, #2d4e8e 45%, #071026 100%);
+      color: #20396c;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    /* decorative blurred blobs */
+    .bg-blob {
+      position: absolute;
+      filter: blur(60px) saturate(110%);
+      opacity: 0.7;
+      transform: translate3d(0,0,0);
+      will-change: transform;
+      pointer-events: none;
+    }
+    .blob-1 {
+      width: 480px; height: 480px;
+      left: -120px; top: -140px;
+      background: radial-gradient(circle at 30% 30%, rgba(74, 153, 198, 0.95), rgba(226, 230, 233, 0.25) 40%, transparent 70%);
+      animation: float1 10s ease-in-out infinite;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      right: -100px; bottom: -120px;
+      background: radial-gradient(circle at 70% 70%, rgba(163,102,255,0.95), rgba(163,102,255,0.18) 35%, transparent 65%);
+      animation: float2 12s ease-in-out infinite;
+    }
+    @keyframes float1 { 0%{transform:translateY(0)}50%{transform:translateY(18px) rotate(6deg)}100%{transform:translateY(0)}}
+    @keyframes float2 { 0%{transform:translateY(0)}50%{transform:translateY(-18px) rotate(-6deg)}100%{transform:translateY(0)}}
+
+    /* main container — glass card */
+    .card-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .card {
+      width: 100%;
+      border-radius: 16px;
+      padding: 28px;
+      backdrop-filter: blur(10px) saturate(120%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+      color: #e6eef8;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* header */
+    .card .head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .logo {
+      width: 44px; height:44px; border-radius:10px;
+      background: linear-gradient(135deg, rgba(84,192,255,0.95), rgba(163,102,255,0.95));
+      box-shadow: 0 6px 18px rgba(84,192,255,0.12), inset 0 -6px 18px rgba(0,0,0,0.08);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:white;
+    }
+    h1 { font-size:1.25rem; color:#f3f8ff; margin:0; }
+    p.lead { margin-top:2px; color:#c9d8f2; font-size:.95rem; }
+
+    /* form layout */
+    form { margin-top: 14px; }
+    .grid { display:grid; gap:12px; }
+
+    label {
+      display:block;
+      font-size: .85rem;
+      color:#d6e6ff;
+      margin-bottom:6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width:100%;
+      padding:12px 14px;
+      border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      color: #eaf4ff;
+      font-size:1rem;
+      outline: none;
+      transition: box-shadow .14s ease, transform .08s ease, border-color .12s;
+      box-shadow: inset 0 -6px 16px rgba(0,0,0,0.18);
+    }
+
+    input::placeholder { color: rgba(230,240,255,0.5); font-size:.95rem; }
+
+    input:focus {
+      border-color: rgba(84,192,255,0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(84,192,255,0.06), inset 0 -6px 16px rgba(0,0,0,0.18);
+    }
+
+    /* inline row for toggles */
+    .inline { display:flex; gap:8px; align-items:center; }
+    .toggle {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.04);
+      color: #dfefff;
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:.9rem;
+      transition: transform .12s, background .12s;
+    }
+    .toggle:hover { transform: translateY(-3px); background: rgba(255,255,255,0.06); }
+
+    /* error styles */
+    .error { color: #ffd7d7; font-size:.86rem; margin-top:6px; display:none; }
+    .error.visible { display:block; }
+    .has-error input { border-color: rgba(255,120,120,0.9)!important; box-shadow: 0 8px 18px rgba(255,60,60,0.06)!important; }
+
+    /* password meter */
+    .pw-meter { height:8px; border-radius:8px; background: rgba(255,255,255,0.03); overflow:hidden; margin-top:8px; }
+    .pw-meter > i { display:block; height:100%; width:0%; transition: width .2s ease, background .2s; }
+
+    .hint { font-size:.86rem; color:#c6d6f6; margin-top:8px; }
+
+    /* captcha */
+    .captcha {
+      display:inline-block;
+      padding:12px;
+      border-radius:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .captcha-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+
+    /* submit */
+    .actions { margin-top:14px; }
+    button[type="submit"] {
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border: none;
+      cursor:pointer;
+      font-weight:600;
+      font-size:1rem;
+      color: #04203a;
+      background: linear-gradient(90deg,#b8fffd,#b4a6ff);
+      box-shadow: 0 8px 28px rgba(18,38,70,0.18);
+      transition: transform .12s ease, box-shadow .12s;
+    }
+    button[type="submit"]:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(18,38,70,0.22); }
+    button[disabled] { opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    .success {
+      margin-top:12px;
+      padding:10px;
+      border-radius:8px;
+      background: linear-gradient(180deg, rgba(12,63,30,0.14), rgba(10,50,24,0.08));
+      color:#bff0c9; border: 1px solid rgba(95,205,135,0.12);
+      display:none;
+    }
+
+    /* small footer note */
+    .legal { margin-top:12px; font-size:.84rem; color:#9fb3df; text-align:center; }
+
+    /* responsive */
+    @media (max-width:520px) {
+      .card { padding:18px; border-radius:14px; }
+      .logo { width:40px; height:40px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- decorative blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <div class="card-wrap">
+    <div class="card" role="region" aria-label="Registration form">
+      <div class="head">
+        <div class="logo">RG</div>
+        <div>
+          <h1>Create account</h1>
+          <p class="lead">Join — secure signup with validation & captcha (front-end demo).</p>
+        </div>
+      </div>
+
+      <form id="registrationForm" novalidate>
+        <div class="grid">
+          <!-- NAME -->
+          <div id="fieldName">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" placeholder="e.g. Priya Kumar" autocomplete="name" />
+            <div class="error" id="errorName">Name is required.</div>
+          </div>
+
+          <!-- EMAIL -->
+          <div id="fieldEmail">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+            <div class="error" id="errorEmail">Please enter a valid email address.</div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div id="fieldPassword">
+            <label for="password">Password</label>
+            <div class="inline">
+              <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" />
+              <button type="button" class="toggle" id="togglePassword">Show</button>
+            </div>
+            <div class="pw-meter" aria-hidden="true"><i id="pwBar"></i></div>
+            <div class="hint">Use at least 8 chars with UPPER & lower case, a number and a symbol.</div>
+            <div class="error" id="errorPassword">Password must meet the rules.</div>
+          </div>
+
+          <!-- CONFIRM -->
+          <div id="fieldConfirm">
+            <label for="confirm">Confirm password</label>
+            <div class="inline">
+              <input id="confirm" name="confirm" type="password" placeholder="Re-type your password" autocomplete="new-password" />
+              <button type="button" class="toggle" id="toggleConfirm">Show</button>
+            </div>
+            <div class="error" id="errorConfirm">Passwords do not match.</div>
+          </div>
+
+          <!-- CAPTCHA -->
+          <div id="fieldCaptcha">
+            <label>Captcha</label>
+            <div class="captcha" aria-hidden="false">
+              <div id="captchaQuestion" style="font-weight:700;color:#e9f8ff">What is 3 + 4 ?</div>
+              <div class="captcha-row">
+                <input id="captchaAnswer" type="text" placeholder="Answer" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eaf4ff" />
+                <button type="button" id="captchaRefresh" class="toggle" title="New challenge">↻</button>
+              </div>
+              <div class="error" id="errorCaptcha">Please solve the captcha correctly.</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn">Register</button>
+          </div>
+
+          <div class="success" id="successBox">Registration successful (demo). Form data printed to console.</div>
+          <div class="legal">This is a UI demo — always validate on the server and verify captcha server-side.</div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== JavaScript (unchanged behavior, cleaned) ========== -->
+  <script>
+    // Element refs
+    const form = document.getElementById('registrationForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm');
+
+    const errorName = document.getElementById('errorName');
+    const errorEmail = document.getElementById('errorEmail');
+    const errorPassword = document.getElementById('errorPassword');
+    const errorConfirm = document.getElementById('errorConfirm');
+    const errorCaptcha = document.getElementById('errorCaptcha');
+
+    const fieldName = document.getElementById('fieldName');
+    const fieldEmail = document.getElementById('fieldEmail');
+    const fieldPassword = document.getElementById('fieldPassword');
+    const fieldConfirm = document.getElementById('fieldConfirm');
+
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const toggleConfirmBtn = document.getElementById('toggleConfirm');
+    const pwBar = document.getElementById('pwBar');
+
+    const captchaQuestion = document.getElementById('captchaQuestion');
+    const captchaAnswer = document.getElementById('captchaAnswer');
+    const captchaRefresh = document.getElementById('captchaRefresh');
+
+    const submitBtn = document.getElementById('submitBtn');
+    const successBox = document.getElementById('successBox');
+
+    // Config & regex
+    const MIN_PASSWORD_LENGTH = 8;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
+    /* -------------------------
+       Password helpers
+       ------------------------- */
+    function meetsPasswordRules(pw) {
+      if (!pw || pw.length < MIN_PASSWORD_LENGTH) return false;
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasLower = /[a-z]/.test(pw);
+      const hasDigit = /\d/.test(pw);
+      const hasSymbol = /[^\w\s]/.test(pw);
+      return hasUpper && hasLower && hasDigit && hasSymbol;
+    }
+
+    function passwordStrengthValue(pw) {
+      let score = 0;
+      if (pw.length >= MIN_PASSWORD_LENGTH) score++;
+      if (/[a-z]/.test(pw)) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/\d/.test(pw)) score++;
+      if (/[^\w\s]/.test(pw)) score++;
+      return Math.min(5, score); // 0..5
+    }
+
+    function updatePasswordMeter(pw) {
+      const val = passwordStrengthValue(pw);
+      const percent = (val / 5) * 100;
+      pwBar.style.width = percent + '%';
+      // color ramp
+      if (val <= 2) pwBar.style.background = 'linear-gradient(90deg,#ff8a8a,#ffb4b4)';
+      else if (val === 3) pwBar.style.background = 'linear-gradient(90deg,#ffd18a,#ffd98a)';
+      else if (val === 4) pwBar.style.background = 'linear-gradient(90deg,#bfe0a8,#a6d79a)';
+      else pwBar.style.background = 'linear-gradient(90deg,#7ad7a6,#4fd18f)';
+    }
+
+    // Toggle show/hide
+    togglePasswordBtn.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+      togglePasswordBtn.textContent = passwordInput.type === 'password' ? 'Show' : 'Hide';
+      passwordInput.focus();
+    });
+    toggleConfirmBtn.addEventListener('click', () => {
+      confirmInput.type = confirmInput.type === 'password' ? 'text' : 'password';
+      toggleConfirmBtn.textContent = confirmInput.type === 'password' ? 'Show' : 'Hide';
+      confirmInput.focus();
+    });
+
+    /* -------------------------
+       Simple field validators
+       ------------------------- */
+    function showError(el, wrapper, msg) {
+      el.textContent = msg;
+      el.classList.add('visible');
+      wrapper.classList.add('has-error');
+    }
+    function hideError(el, wrapper) {
+      el.classList.remove('visible');
+      wrapper.classList.remove('has-error');
+    }
+
+    function validateName() {
+      const v = nameInput.value.trim();
+      if (!v) { showError(errorName, fieldName, 'Name is required.'); return false; }
+      hideError(errorName, fieldName); return true;
+    }
+    function validateEmail() {
+      const v = emailInput.value.trim();
+      if (!v || !emailRegex.test(v)) { showError(errorEmail, fieldEmail, 'Please enter a valid email.'); return false; }
+      hideError(errorEmail, fieldEmail); return true;
+    }
+    function validatePasswordField() {
+      const v = passwordInput.value;
+      if (!meetsPasswordRules(v)) { showError(errorPassword, fieldPassword, 'Password must be ≥8 chars and include upper, lower, number & symbol.'); return false; }
+      hideError(errorPassword, fieldPassword); return true;
+    }
+    function validateConfirmPassword() {
+      const p = passwordInput.value, c = confirmInput.value;
+      if (c !== p) { showError(errorConfirm, fieldConfirm, 'Passwords do not match.'); return false; }
+      hideError(errorConfirm, fieldConfirm); return true;
+    }
+
+    /* -------------------------
+       Math captcha
+       ------------------------- */
+    let captchaExpected = null;
+    function generateCaptcha() {
+      const a = Math.floor(Math.random()*9) + 1;
+      const b = Math.floor(Math.random()*9) + 1;
+      const ops = ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random()*ops.length)];
+      let q='', ans=0;
+      if (op === '+') { q = `${a} + ${b}`; ans = a + b; }
+      else if (op === '-') { q = `${Math.max(a,b)} - ${Math.min(a,b)}`; ans = Math.abs(a - b); }
+      else { q = `${a} × ${b}`; ans = a * b; }
+      captchaQuestion.textContent = 'What is ' + q + ' ?';
+      captchaAnswer.value = '';
+      captchaExpected = String(ans);
+      errorCaptcha.classList.remove('visible');
+    }
+    captchaRefresh.addEventListener('click', generateCaptcha);
+    function validateCaptcha() {
+      const v = captchaAnswer.value.trim();
+      if (!v) { errorCaptcha.textContent = 'Please answer the captcha.'; errorCaptcha.classList.add('visible'); return false; }
+      if (v !== captchaExpected) { errorCaptcha.textContent = 'Incorrect answer. Try again.'; errorCaptcha.classList.add('visible'); return false; }
+      errorCaptcha.classList.remove('visible'); return true;
+    }
+
+    /* -------------------------
+       Live wiring
+       ------------------------- */
+    nameInput.addEventListener('input', validateName);
+    emailInput.addEventListener('input', validateEmail);
+    passwordInput.addEventListener('input', () => {
+      updatePasswordMeter(passwordInput.value);
+      validatePasswordField();
+      if (confirmInput.value.length) validateConfirmPassword();
+    });
+    confirmInput.addEventListener('input', validateConfirmPassword);
+    captchaAnswer.addEventListener('input', () => { if (captchaAnswer.value.trim()) errorCaptcha.classList.remove('visible'); });
+
+    /* -------------------------
+       Submit
+       ------------------------- */
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      successBox.style.display = 'none';
+
+      const okName = validateName();
+      const okEmail = validateEmail();
+      const okPw = validatePasswordField();
+      const okConfirm = validateConfirmPassword();
+      const okCaptcha = validateCaptcha();
+
+      if (!okName || !okEmail || !okPw || !okConfirm || !okCaptcha) {
+        const firstInvalid = [nameInput, emailInput, passwordInput, confirmInput].find(el => el.parentElement.classList.contains('has-error'));
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registering...';
+
+      const payload = {
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        password: passwordInput.value // demo only — do not log/store plain passwords in real apps
+      };
+      console.log('Simulated submit:', payload);
+
+      successBox.style.display = 'block';
+      // store and go to welcome page
+ localStorage.setItem('registeredName', payload.name);
+    setTimeout(() => {
+      // change filename if your welcome page has a different name
+      window.location.href = 'welcome.html';
+    }, 700);
+
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register';
+        form.reset();
+        updatePasswordMeter('');
+        generateCaptcha();
+        successBox.style.display = 'none';
+      }, 1300);
+    });
+
+    // initialize
+    generateCaptcha();
+    updatePasswordMeter('');
+    // store and go to welcome page
+
+
+  </script>
+</body>
+</html>

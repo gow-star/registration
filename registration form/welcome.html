@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Welcome</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;display:flex;align-items:center;justify-content:center;
+      min-height:100vh;margin:0;background:linear-gradient(135deg,#f0f7ff,#eef8f1);}
+    .box{background:rgb(228, 224, 224);padding:28px 34px;border-radius:12px;box-shadow:0 8px 30px rgba(12,30,80,0.08);text-align:center;}
+    h1{margin:0 0 8px;font-size:1.6rem;color:#0b2a45}
+    p{margin:0;color:#495f72}
+    .btn{margin-top:14px;padding:10px 14px;border-radius:10px;border:none;background:#0b74ff;color:white;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="box" role="main" aria-live="polite">
+    <h1 id="greeting">Hello</h1>
+    <p id="sub">Welcome — you're all set.</p>
+    <button id="back" class="btn">Back to Register</button>
+  </div>
+
+  <script>
+    // read name from localStorage (set by registration page)
+    const name = localStorage.getItem('registeredName') || 'Friend';
+    document.getElementById('greeting').textContent = 'Hello, ' + name + '!';
+    // optional: clear stored name on leaving (uncomment if desired)
+    // localStorage.removeItem('registeredName');
+
+    document.getElementById('back').addEventListener('click', () => {
+      // change filename if your registration page has a different name
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
